@@ -1,0 +1,20 @@
+{
+  "name": "tp-prisma-mysql",
+  "version": "1.0.0",
+  "description": "Trabajo Práctico - Prisma ORM con MySQL",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node src/index.js",
+    "db:migrate": "npx prisma migrate dev",
+    "db:generate": "npx prisma generate",
+    "db:studio": "npx prisma studio",
+    "db:reset": "npx prisma migrate reset",
+    "seed": "node src/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0"
+  },
+  "devDependencies": {
+    "prisma": "^5.22.0"
+  }
+}

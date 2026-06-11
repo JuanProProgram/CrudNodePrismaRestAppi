@@ -1,0 +1,111 @@
+// ============================================================
+// schema.prisma — Trabajo Práctico Integrador
+// Prisma ORM + MySQL
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────
+// Entidad existente: Category
+// ─────────────────────────────────────────────
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  // Relación: 1 Category → N Products
+  products  Product[]
+
+  @@map("categories")
+}
+
+// ─────────────────────────────────────────────
+// Entidad existente: Product
+// ─────────────────────────────────────────────
+model Product {
+  id          Int         @id @default(autoincrement())
+  name        String
+  description String?
+  price       Float
+  stock       Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  // FK → Category
+  categoryId  Int
+  category    Category    @relation(fields: [categoryId], references: [id])
+
+  // Relación: 1 Product → N OrderItems
+  orderItems  OrderItem[]
+
+  @@map("products")
+}
+
+// ─────────────────────────────────────────────
+// Nueva entidad: User
+// ─────────────────────────────────────────────
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relación: 1 User → N Orders
+  orders    Order[]
+
+  @@map("users")
+}
+
+// ─────────────────────────────────────────────
+// Nueva entidad: Order
+// ─────────────────────────────────────────────
+model Order {
+  id        Int         @id @default(autoincrement())
+  status    String      @default("PENDING")
+  total     Float
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  // FK → User
+  userId    Int
+  user      User        @relation(fields: [userId], references: [id])
+
+  // Relación: 1 Order → N OrderItems
+  items     OrderItem[]
+
+  @@map("orders")
+}
+
+// ─────────────────────────────────────────────
+// Nueva entidad: OrderItem (tabla intermedia)
+// Resuelve la relación N:M entre Order y Product
+// ─────────────────────────────────────────────
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  quantity  Int
+  unitPrice Float
+
+  // FK → Order
+  orderId   Int
+  order     Order   @relation(fields: [orderId], references: [id])
+
+  // FK → Product
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@map("order_items")
+}
+
+// ─────────────────────────────────────────────
+// Enum para el estado de la orden
+// Valores válidos: PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED
+// ─────────────────────────────────────────────
